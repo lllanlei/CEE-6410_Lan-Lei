@@ -1,96 +1,76 @@
 $title Helicopter Site Selection and Multimodal Relief Allocation
 
 SETS
-    i      'supply depots'                    /d1*d3/
-    k      'candidate helicopter sites'       /h1*h4/
-    j      'affected communities'             /c1*c10/
+    I      'supply depots'                    /i1*i3/
+    J      'affected communities'             /j1*j10/
+    K      'candidate helicopter sites'       /k1*k4/
     lv     'level of road damage'             /low, med, high/
-    tt     'delivery deadline cases'          /T11, T16, T24/;
+    tau    'delivery deadline (h)'            /11, 16, 24/;
 
 PARAMETERS
-    Tval(tt)  'delivery deadline (h)'
-    / T11  11
-      T16  16
-      T24  24 /
-
-    D(j)  'relief demand of community j (ton)'
-    / c1  40
-      c2  25
-      c3  30
-      c4  35
-      c5  30
-      c6  28
-      c7  40
-      c8  45
-      c9  38
-      c10 30 /
-
-    cut(lv,j)  '1 if community j is cut off from roads at damage level lv'
-    / low.c3   1
-      med.c3   1
-      med.c4   1
-      med.c6   1
-      high.c3  1
-      high.c4  1
-      high.c6  1
-      high.c7  1
-      high.c10 1 /;
-
-TABLE dij(i,j)  'road distance from depot i to community j (km)'
-            c1    c2    c3    c4    c5    c6    c7    c8    c9   c10
-    d1     105   155   200   231   203   245   259   198    91   276
-    d2      97   203   208   257   144   210   247   185   150   229
-    d3      92   194   169   223    70   143   188   136   162   154;
-
-TABLE dik(i,k)  'road distance from depot i to site k (km)'
-            h1    h2    h3    h4
-    d1      63   113   169   202
-    d2     101    58   194   168
-    d3     127    58   171   107;
-
-TABLE fkj(k,j)  'flight distance from site k to community j (km)'
-            c1    c2    c3    c4    c5    c6    c7    c8    c9   c10
-    h1      32    78   100   127   104   130   141    97    35   153
-    h2      32   110   108   143    69   112   135    91    79   128
-    h3      69    27    28    46    97    85    74    46    57   112
-    h4      69    96    54    92    32    32    59    27   101    53;
-
-SCALARS
-    cR     'truck transport cost ($ per ton-km)'      /0.25/
-    Q      'helicopter payload (ton)'                 /3/
-    h      'transfer time at a site (h)'              /1/
-    Cij    'road capacity depot to community (ton)'   /200/
-    Cik    'road capacity depot to site (ton)'        /150/
-    T      'delivery deadline of the current case (h)';
-
-PARAMETERS
-    S(i)       'relief available at depot i (ton)'
-    F(k)       'cost to develop site k ($)'
-    N(k)       'maximum relief site k can handle (ton)'
+    a(i,j)     '1 if truck route i to j arrives before the deadline'
+    b(i,k,j)   '1 if route i to k to j by truck and helicopter arrives before the deadline'
+    cH         'helicopter transport cost ($ per ton-km)'
+    cR         'truck transport cost ($ per ton-km)'      /0.25/
+    d(j)       'relief demand of community j (ton)'
+    / j1  40
+      j2  25
+      j3  30
+      j4  35
+      j5  30
+      j6  28
+      j7  40
+      j8  45
+      j9  38
+      j10 30 /
+    f(k)       'cost to develop site k ($)'
+    lij(i,j)   'road distance from depot i to community j (km)'
+    / i1.j1 105, i1.j2 155, i1.j3 200, i1.j4 231, i1.j5 203, i1.j6 245, i1.j7 259, i1.j8 198, i1.j9  91, i1.j10 276
+      i2.j1  97, i2.j2 203, i2.j3 208, i2.j4 257, i2.j5 144, i2.j6 210, i2.j7 247, i2.j8 185, i2.j9 150, i2.j10 229
+      i3.j1  92, i3.j2 194, i3.j3 169, i3.j4 223, i3.j5  70, i3.j6 143, i3.j7 188, i3.j8 136, i3.j9 162, i3.j10 154 /
+    lik(i,k)   'road distance from depot i to site k (km)'
+    / i1.k1  63, i1.k2 113, i1.k3 169, i1.k4 202
+      i2.k1 101, i2.k2  58, i2.k3 194, i2.k4 168
+      i3.k1 127, i3.k2  58, i3.k3 171, i3.k4 107 /
+    lkj(k,j)   'flight distance from site k to community j (km)'
+    / k1.j1  32, k1.j2  78, k1.j3 100, k1.j4 127, k1.j5 104, k1.j6 130, k1.j7 141, k1.j8  97, k1.j9  35, k1.j10 153
+      k2.j1  32, k2.j2 110, k2.j3 108, k2.j4 143, k2.j5  69, k2.j6 112, k2.j7 135, k2.j8  91, k2.j9  79, k2.j10 128
+      k3.j1  69, k3.j2  27, k3.j3  28, k3.j4  46, k3.j5  97, k3.j6  85, k3.j7  74, k3.j8  46, k3.j9  57, k3.j10 112
+      k4.j1  69, k4.j2  96, k4.j3  54, k4.j4  92, k4.j5  32, k4.j6  32, k4.j7  59, k4.j8  27, k4.j9 101, k4.j10  53 /
+    n(k)       'maximum relief site k can handle (ton)'
+    o(i,j)     '1 if road i to j is open after the disaster'
+    s(i)       'relief available at depot i (ton)'
     tij(i,j)   'truck travel time depot to community (h)'
     tik(i,k)   'truck travel time depot to site (h)'
-    tH(k,j)    'one-way flight time site to community (h)'
-    cH(k,j)    'helicopter cost per ton from site k to community j ($ per ton)'
-    o(i,j)     '1 if road i to j is open after the disaster'
-    a(i,j)     '1 if truck route i to j arrives before the deadline'
-    b(i,k,j)   '1 if route i to k to j by truck and helicopter arrives before the deadline';
+    tkj(k,j)   'one-way flight time site to community (h)'
+    uij        'road capacity depot to community (ton)'   /200/
+    uik        'road capacity depot to site (ton)'        /150/
+    cut(lv,j)  '1 if community j is cut off from roads at damage level lv'
+    / low.j3   1
+      med.j3   1
+      med.j4   1
+      med.j6   1
+      high.j3  1
+      high.j4  1
+      high.j6  1
+      high.j7  1
+      high.j10 1 /;
 
-S(i)     = 1.3*sum(j, D(j))/card(i);
-F(k)     = 200000;
-N(k)     = 150;
-tij(i,j) = 6 + dij(i,j)/20;
-tik(i,k) = 6 + dik(i,k)/20;
-tH(k,j)  = fkj(k,j)/220;
-cH(k,j)  = 4000*2*fkj(k,j)/220/Q;
+cH       = 4000*2/220/3;
+f(k)     = 200000;
+n(k)     = 150;
+s(i)     = 147.8;
+tij(i,j) = 6 + lij(i,j)/20;
+tik(i,k) = 6 + lik(i,k)/20;
+tkj(k,j)  = lkj(k,j)/220;
 
-BINARY VARIABLES
-    z(k)       '1 if site k is developed';
 POSITIVE VARIABLES
-    x(i,j)     'relief sent by truck directly from depot i to community j (ton)'
-    y(i,k,j)   'relief sent by truck from depot i to site k, then by helicopter to community j (ton)';
+    X(i,j)     'relief sent by truck directly from depot i to community j (ton)'
+    Y(i,k,j)   'relief sent by truck from depot i to site k, then by helicopter to community j (ton)';
+BINARY VARIABLES
+    Z(k)       '1 if helicopter site k is developed';
 VARIABLES
     TC         'total cost ($)';
-
 EQUATIONS
     OBJ                
     Supply(i)          
@@ -103,80 +83,49 @@ EQUATIONS
     RoadSite(i,k)      
     SiteCap(k);
 
-OBJ..  TC =e= sum(k, F(k)*z(k)) + sum((i,j), cR*dij(i,j)*x(i,j))
-              + sum((i,k,j), (cR*dik(i,k) + cH(k,j))*y(i,k,j));
+OBJ..  TC =e= sum(k, f(k)*Z(k)) + sum((i,j), cR*lij(i,j)*X(i,j))
+              + sum((i,k,j), (cR*lik(i,k) + cH*lkj(k,j))*Y(i,k,j));
 
-Supply(i)..  sum(j, x(i,j)) + sum((k,j), y(i,k,j)) =l= S(i);
+Supply(i)..  sum(j, X(i,j)) + sum((k,j), Y(i,k,j)) =l= s(i);
 
-Demand(j)..  sum(i, x(i,j)) + sum((i,k), y(i,k,j)) =g= D(j);
+Demand(j)..  sum(i, X(i,j)) + sum((i,k), Y(i,k,j)) =g= d(j);
 
-OpenRoad(i,j)..  x(i,j) =l= D(j)*o(i,j);
+OpenRoad(i,j)..  X(i,j) =l= d(j)*o(i,j);
 
-Built(k,j)..  sum(i, y(i,k,j)) =l= D(j)*z(k);
+Built(k,j)..  sum(i, Y(i,k,j)) =l= d(j)*Z(k);
 
-OnTimeRoad(i,j)..  x(i,j) =l= D(j)*a(i,j);
+OnTimeRoad(i,j)..  X(i,j) =l= d(j)*a(i,j);
 
-OnTimeHeli(i,k,j)..  y(i,k,j) =l= D(j)*b(i,k,j);
+OnTimeHeli(i,k,j)..  Y(i,k,j) =l= d(j)*b(i,k,j);
 
-RoadCap(i,j)..  x(i,j) =l= Cij;
+RoadCap(i,j)..  X(i,j) =l= uij;
 
-RoadSite(i,k)..  sum(j, y(i,k,j)) =l= Cik;
+RoadSite(i,k)..  sum(j, Y(i,k,j)) =l= uik;
 
-SiteCap(k)..  sum((i,j), y(i,k,j)) =l= N(k)*z(k);
+SiteCap(k)..  sum((i,j), Y(i,k,j)) =l= n(k)*Z(k);
 
 MODEL Relief /ALL/;
 
 Relief.optcr = 0;
 
-SCALARS
-    siteCost   
-    truckCost  
-    heliCost  
-    nSites     
-    heliTons   'relief sent by helicopter (ton)'
-    totalTons  'total demand (ton)'
-    maxuse     'highest share of capacity used at a developed site'
-    siteBuilt  '1 if the current site is developed'
-    siteTons   'relief flown from the current site (ton)';
+PARAMETER result(lv,tau,*) 'results of each case: share sent by helicopter (%), costs ($), capacity used at each site (%)';
 
-FILE res /results.csv/; res.pc = 5; res.lw = 0; res.nw = 0; res.nd = 0;
-FILE fs /sites.csv/;   fs.pc = 5;  fs.lw = 0;  fs.nw = 0;  fs.nd = 0;
-FILE ff /flows.csv/;   ff.pc = 5;  ff.lw = 0;  ff.nw = 0;  ff.nd = 0;
-
-PUT res 'level', 'deadline', 'total_cost', 'site_cost', 'truck_cost', 'heli_cost', 'n_sites', 'heli_tons', 'total_tons', 'max_site_use' /;
-PUT fs 'level', 'deadline', 'site', 'built', 'heli_tons', 'capacity' /;
-PUT ff 'level', 'deadline', 'mode', 'depot', 'site', 'community', 'tons' /;
-
-LOOP((lv,tt),
-    T = Tval(tt);
+LOOP((lv,tau),
     o(i,j) = 1 - cut(lv,j);
-    a(i,j) = 1$(tij(i,j) <= T);
-    b(i,k,j) = 1$(tik(i,k) + h + tH(k,j) <= T);
+    a(i,j) = 1$(tij(i,j) <= tau.val);
+    b(i,k,j) = 1$(tik(i,k) + tkj(k,j) <= tau.val);
 
     SOLVE Relief USING MIP MINIMIZING TC;
 
-    siteCost  = sum(k, F(k)*z.l(k));
-    truckCost = sum((i,j), cR*dij(i,j)*x.l(i,j)) + sum((i,k,j), cR*dik(i,k)*y.l(i,k,j));
-    heliCost  = sum((i,k,j), cH(k,j)*y.l(i,k,j));
-    nSites    = sum(k, round(z.l(k)));
-    heliTons  = sum((i,k,j), y.l(i,k,j));
-    totalTons = sum(j, D(j));
-    maxuse    = 0;
-    maxuse$(nSites > 0) = smax(k$(z.l(k) > 0.5), sum((i,j), y.l(i,k,j))/N(k));
+    result(lv,tau,k)            = 100*sum((i,j), Y.l(i,k,j))/n(k);
+    result(lv,tau,'heli share') = 100*sum((i,k,j), Y.l(i,k,j))/sum(j, d(j));
+    result(lv,tau,'total cost') = TC.l;
+    result(lv,tau,'site cost')  = sum(k, f(k)*Z.l(k));
+    result(lv,tau,'truck cost') = sum((i,j), cR*lij(i,j)*X.l(i,j)) + sum((i,k,j), cR*lik(i,k)*Y.l(i,k,j));
+    result(lv,tau,'heli cost')  = sum((i,k,j), cH*lkj(k,j)*Y.l(i,k,j));
 
-    PUT res lv.tl, Tval(tt), TC.l, siteCost, truckCost, heliCost, nSites, heliTons:0:1, totalTons:0:1, maxuse:0:3 /;
-
-    LOOP(k,
-        siteBuilt = round(z.l(k));
-        siteTons  = sum((i,j), y.l(i,k,j));
-        PUT fs lv.tl, Tval(tt), k.tl, siteBuilt, siteTons:0:1, N(k) /;
-    );
-
-    LOOP((i,j)$(x.l(i,j) > 1e-6),
-        PUT ff lv.tl, Tval(tt), 'road', i.tl, '-', j.tl, x.l(i,j):0:3 /;
-    );
-
-    LOOP((i,k,j)$(y.l(i,k,j) > 1e-6),
-        PUT ff lv.tl, Tval(tt), 'heli', i.tl, k.tl, j.tl, y.l(i,k,j):0:3 /;
-    );
+    DISPLAY X.l, Y.l;
 );
+
+OPTION result:2:2:1;
+DISPLAY result;
