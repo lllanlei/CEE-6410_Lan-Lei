@@ -41,4 +41,4 @@ How to reproduce the results
 
 
 Requested citation
-Lei, L. (2026). Lan Lei_Fall 2026 CEE-6410. HydroShare. https://doi.org/10.4211/hs.ffea4053b61f40ae8da664440e0334a5
+Lei, L. (2026). Helicopter Site Selection and Relief Allocation Model. HydroShare. https://doi.org/10.4211/hs.ffea4053b61f40ae8da664440e0334a5
