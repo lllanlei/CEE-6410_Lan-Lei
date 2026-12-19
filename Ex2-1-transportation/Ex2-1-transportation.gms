@@ -1,7 +1,5 @@
 $ontext
 CEE 6410 - Water Resources Systems Analysis
-Example 2.1 from Bishop Et Al Text (https://digitalcommons.usu.edu/ecstatic_all/76/)
-Modifies Example 2.1 for the corresponding transportation (vehicle) problem
 
 THE PROBLEM:
 
@@ -13,14 +11,11 @@ Circuits            4            3            12,000
 Days                5            2.5          17,500
 Profit/vehicle      $6000        $7000
 
-                Determine the optimal number of each vehicle to produce.
+Determine the optimal number of each vehicle to produce.
 
 THE SOLUTION:
 Uses General Algebraic Modeling System to Solve this Linear Program
 
-David E Rosenberg
-david.rosenberg@usu.edu
-September 15, 2015
 $offtext
 
 * 1. DEFINE the SETS
