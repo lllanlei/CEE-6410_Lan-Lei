@@ -1,0 +1,14 @@
+B 3 C o m p i l a t i o n
+B 84 Equation Listing    SOLVE PRODUCTION Using LP From line 72
+D 87 PROFIT
+D 92 RES_CONSTRAIN
+B 102 Column Listing      SOLVE PRODUCTION Using LP From line 72
+E 105 X
+E 122 VPROFIT
+B 130 Range Statistics    SOLVE PRODUCTION Using LP From line 72
+B 141 Model Statistics    SOLVE PRODUCTION Using LP From line 72
+B 154 Solution Report     SOLVE PRODUCTION Using LP From line 72
+F 187 PROFIT
+F 191 RES_CONSTRAIN
+G 199 X
+G 208 VPROFIT

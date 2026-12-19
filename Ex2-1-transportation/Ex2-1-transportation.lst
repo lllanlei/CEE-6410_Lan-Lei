@@ -1,26 +1,23 @@
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 1
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 1
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
 C o m p i l a t i o n
 
 
       CEE 6410 - Water Resources Systems Analysis
       Example 2.1 from Bishop Et Al Text (https://digitalcommons.usu.edu/ecstatic_all/76/)
-      Modifies Example to add a labor constraint
+      Modifies Example 2.1 for the corresponding transportation (vehicle) problem
        
       THE PROBLEM:
        
-      An irrigated farm can be planted in two crops:  eggplants and tomatoes.  Data are as fol-lows:
+      A company can produce two vehicles: coupes and minivans. Data are as follows:
        
-      Seasonal Resource
-      Inputs or Profit        Crops        Resource
-      Availability
-              Eggplant        Tomatoes
-      Water        1x103 gal/plant        2x103 gal/plant      4x106 gal/year
-      Land        4 ft2/plant        3 ft2/plant               1.2x104 ft2
-      Labor         5hr/plant        2.5/hr plant              17,500 hours
-      Profit/plant        $6000        $7000
+                          Coupe        Minivan      Resource availability
+      Metal               1000         2000         4,000,000
+      Circuits            4            3            12,000
+      Days                5            2.5          17,500
+      Profit/vehicle      $6000        $7000
        
-                      Determine the optimal planting for the two crops.
+                      Determine the optimal number of each vehicle to produce.
        
       THE SOLUTION:
       Uses General Algebraic Modeling System to Solve this Linear Program
@@ -28,63 +25,63 @@ C o m p i l a t i o n
       David E Rosenberg
       david.rosenberg@usu.edu
       September 15, 2015
-  28   
-  29  * 1. DEFINE the SETS
-  30  SETS veh produced /Coup, Minivan/
-  31       res resources /Metal, Circuit, Days/;
-  32   
-  33  * 2. DEFINE input data
-  34  PARAMETERS
-  35     c(veh) Objective function coefficients ($ per veh)
-  36           /Coup 6000,
-  37          Minivan 7000 /
-  38   
-  39     b(res) Right hand constraint values (per resource)
-  40            /Metal 4000000,
-  41             Circuit 12000,
-  42             Days 17500/;
-  43   
-  44  TABLE A(veh,res) Left hand side constraint coefficients
-  45                   Metal    Circuit   Days
-  46   Coup            1000     4         5
-  47   Minivan         2000     3         2.5;
-  48   
-  49   
-  50  * 3. DEFINE the variables
-  51  VARIABLES X(veh) veh produced  (Number)
-  52            VPROFIT  total profit ($);
+  25   
+  26  * 1. DEFINE the SETS
+  27  SETS veh produced /Coup, Minivan/
+  28       res resources /Metal, Circuit, Days/;
+  29   
+  30  * 2. DEFINE input data
+  31  PARAMETERS
+  32     c(veh) Objective function coefficients ($ per veh)
+  33           /Coup 6000,
+  34          Minivan 7000 /
+  35   
+  36     b(res) Right hand constraint values (per resource)
+  37            /Metal 4000000,
+  38             Circuit 12000,
+  39             Days 17500/;
+  40   
+  41  TABLE A(veh,res) Left hand side constraint coefficients
+  42                   Metal    Circuit   Days
+  43   Coup            1000     4         5
+  44   Minivan         2000     3         2.5;
+  45   
+  46   
+  47  * 3. DEFINE the variables
+  48  VARIABLES X(veh) veh produced  (Number)
+  49            VPROFIT  total profit ($);
+  50   
+  51  * Non-negativity constraints
+  52  POSITIVE VARIABLES X;
   53   
-  54  * Non-negativity constraints
-  55  POSITIVE VARIABLES X;
-  56   
-  57  * 4. COMBINE variables and data in equations
-  58  EQUATIONS
-  59     PROFIT Total profit ($) and objective function value
-  60     RES_CONSTRAIN(res) Resource Constraints;
+  54  * 4. COMBINE variables and data in equations
+  55  EQUATIONS
+  56     PROFIT Total profit ($) and objective function value
+  57     RES_CONSTRAIN(res) Resource Constraints;
+  58   
+  59  PROFIT..                 VPROFIT =E= SUM(veh, c(veh)*X(veh));
+  60  RES_CONSTRAIN(res) ..    SUM(veh, A(veh,res)*X(veh)) =L= b(res);
   61   
-  62  PROFIT..                 VPROFIT =E= SUM(veh, c(veh)*X(veh));
-  63  RES_CONSTRAIN(res) ..    SUM(veh, A(veh,res)*X(veh)) =L= b(res);
-  64   
-  65   
-  66  * 5. DEFINE the MODEL from the EQUATIONS
-  67  MODEL PLANTING /PROFIT, RES_CONSTRAIN/;
-  68  *Altnerative way to write (include all previously defined equations)
-  69  *MODEL PLANTING /ALL/;
-  70   
-  71   
-  72  * 6. SOLVE the MODEL
-  73  * Solve the PLANTING model using a Linear Programming Solver (see File=>Options=>Solvers)
-  74  *     to maximize VPROFIT
-  75  SOLVE PLANTING USING LP MAXIMIZING VPROFIT;
-  76   
-  77   
-  78  * 6. CLick File menu => RUN (F9) or Solve icon and examine solution report in .LST file
+  62   
+  63  * 5. DEFINE the MODEL from the EQUATIONS
+  64  MODEL PRODUCTION /PROFIT, RES_CONSTRAIN/;
+  65  *Altnerative way to write (include all previously defined equations)
+  66  *MODEL PRODUCTION /ALL/;
+  67   
+  68   
+  69  * 6. SOLVE the MODEL
+  70  * Solve the PRODUCTION model using a Linear Programming Solver (see File=>Options=>Solvers)
+  71  *     to maximize VPROFIT
+  72  SOLVE PRODUCTION USING LP MAXIMIZING VPROFIT;
+  73   
+  74   
+  75  * 6. CLick File menu => RUN (F9) or Solve icon and examine solution report in .LST file
 
 
 COMPILATION TIME     =        0.000 SECONDS      3 MB  54.4.0 9a60ae27 WEX-WEI
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 2
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 2
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
-Equation Listing    SOLVE PLANTING Using LP From line 75
+Equation Listing    SOLVE PRODUCTION Using LP From line 72
 
 
 ---- PROFIT  =E=  Total profit ($) and objective function value
@@ -100,9 +97,9 @@ RES_CONSTRAIN(Circuit)..  4*X(Coup) + 3*X(Minivan) =L= 12000 ; (LHS = 0)
      
 RES_CONSTRAIN(Days)..  5*X(Coup) + 2.5*X(Minivan) =L= 17500 ; (LHS = 0)
      
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 3
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 3
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
-Column Listing      SOLVE PLANTING Using LP From line 75
+Column Listing      SOLVE PRODUCTION Using LP From line 72
 
 
 ---- X  veh produced  (Number)
@@ -128,9 +125,9 @@ VPROFIT
                 (.LO, .L, .UP, .M = -INF, 0, +INF, 0)
         1       PROFIT
 
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 4
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 4
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
-Range Statistics    SOLVE PLANTING Using LP From line 75
+Range Statistics    SOLVE PRODUCTION Using LP From line 72
 
 
 RANGE STATISTICS (ABSOLUTE NON-ZERO FINITE VALUES)
@@ -139,9 +136,9 @@ RHS       [min, max] : [ 1.200E+04, 4.000E+06] - Zero values observed as well
 Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 Matrix    [min, max] : [ 1.000E+00, 7.000E+03]
 
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 5
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 5
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
-Model Statistics    SOLVE PLANTING Using LP From line 75
+Model Statistics    SOLVE PRODUCTION Using LP From line 72
 
 
 MODEL STATISTICS
@@ -151,17 +148,17 @@ BLOCKS OF VARIABLES           2     SINGLE VARIABLES            3
 NON ZERO ELEMENTS             9
 
 
-GENERATION TIME      =        0.000 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
-GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 09/24/26 10:45:15 Page 6
+GENERATION TIME      =        0.016 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/18/26 21:52:39 Page 6
 G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
-Solution Report     SOLVE PLANTING Using LP From line 75
+Solution Report     SOLVE PRODUCTION Using LP From line 72
 
 
                S O L V E      S U M M A R Y
 
-     MODEL   PLANTING            OBJECTIVE  VPROFIT
+     MODEL   PRODUCTION          OBJECTIVE  VPROFIT
      TYPE    LP                  DIRECTION  MAXIMIZE
-     SOLVER  CPLEX               FROM LINE  75
+     SOLVER  CPLEX               FROM LINE  72
 
 **** SOLVER STATUS     1 Normal Completion
 **** MODEL STATUS      1 Optimal
@@ -218,7 +215,7 @@ Minivan          .           800.0000        +INF             .
                              0  UNBOUNDED
 
 
-EXECUTION TIME       =        0.078 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
+EXECUTION TIME       =        0.109 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
 
 
 USER: Course License                                 G260818+0003Ac-GEN
@@ -228,5 +225,5 @@ USER: Course License                                 G260818+0003Ac-GEN
 
 **** FILE SUMMARY
 
-Input      C:\Users\A02514490\Documents\GAMS\Ex2-1-labor.gms
-Output     C:\Users\A02514490\Documents\GAMS\Ex2-1-labor.lst
+Input      C:\Users\A02514490\Documents\GAMS\Ex2-1-transportation\Ex2-1-transportation.gms
+Output     C:\Users\A02514490\Documents\GAMS\Ex2-1-transportation\Ex2-1-transportation.lst

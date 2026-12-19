@@ -1,22 +1,19 @@
 $ontext
 CEE 6410 - Water Resources Systems Analysis
 Example 2.1 from Bishop Et Al Text (https://digitalcommons.usu.edu/ecstatic_all/76/)
-Modifies Example to add a labor constraint
+Modifies Example 2.1 for the corresponding transportation (vehicle) problem
 
 THE PROBLEM:
 
-An irrigated farm can be planted in two crops:  eggplants and tomatoes.  Data are as fol-lows:
+A company can produce two vehicles: coupes and minivans. Data are as follows:
 
-Seasonal Resource
-Inputs or Profit        Crops        Resource
-Availability
-        Eggplant        Tomatoes
-Water        1x103 gal/plant        2x103 gal/plant      4x106 gal/year
-Land        4 ft2/plant        3 ft2/plant               1.2x104 ft2
-Labor         5hr/plant        2.5/hr plant              17,500 hours
-Profit/plant        $6000        $7000
+                    Coupe        Minivan      Resource availability
+Metal               1000         2000         4,000,000
+Circuits            4            3            12,000
+Days                5            2.5          17,500
+Profit/vehicle      $6000        $7000
 
-                Determine the optimal planting for the two crops.
+                Determine the optimal number of each vehicle to produce.
 
 THE SOLUTION:
 Uses General Algebraic Modeling System to Solve this Linear Program
@@ -64,15 +61,15 @@ RES_CONSTRAIN(res) ..    SUM(veh, A(veh,res)*X(veh)) =L= b(res);
 
 
 * 5. DEFINE the MODEL from the EQUATIONS
-MODEL PLANTING /PROFIT, RES_CONSTRAIN/;
+MODEL PRODUCTION /PROFIT, RES_CONSTRAIN/;
 *Altnerative way to write (include all previously defined equations)
-*MODEL PLANTING /ALL/;
+*MODEL PRODUCTION /ALL/;
 
 
 * 6. SOLVE the MODEL
-* Solve the PLANTING model using a Linear Programming Solver (see File=>Options=>Solvers)
+* Solve the PRODUCTION model using a Linear Programming Solver (see File=>Options=>Solvers)
 *     to maximize VPROFIT
-SOLVE PLANTING USING LP MAXIMIZING VPROFIT;
+SOLVE PRODUCTION USING LP MAXIMIZING VPROFIT;
 
 
 * 6. CLick File menu => RUN (F9) or Solve icon and examine solution report in .LST file
